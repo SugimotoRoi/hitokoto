@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ひとこと帳</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="ひとこと帳">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#1c1c1f,#ededf0);--sub:light-dark(#6d6d75,#a0a0aa);--line:light-dark(#e4e4e8,#303036);--soft:light-dark(#f4f4f6,#212126);--act:light-dark(#2f5bd7,#8fabff);--hot:light-dark(#b3263e,#ff8fa0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.in{max-width:600px;margin:0 auto;padding-inline:24px}
+header{padding-top:20px}
+h1,h2{font-weight:500;margin:0;line-height:1.3}
+h1{font-size:22px}
+h2{font-size:17px}
+.mon{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.mon button{width:44px;color:var(--sub)}
+.mon button:first-child{margin-left:-14px;order:0}.mon button:last-child{margin-right:-14px}
+.mon button:disabled{opacity:.3}
+#ask{margin:0;height:24px;text-align:center;font-size:14px;color:var(--sub)}
+#moods{display:flex;justify-content:space-between;max-width:340px;margin:16px auto 6px}
+#moods button{width:52px;height:52px;padding:6px;border-radius:50%;color:var(--sub)}
+#moods [aria-pressed=true]{color:var(--act)}
+svg{display:block;width:100%}
+main{padding-bottom:100px}
+#note{font-size:14px;color:var(--sub);text-align:center;margin:12px 0 0}
+.field{border-bottom:1px solid var(--line);padding:20px 0 12px}
+.field:focus-within{border-color:var(--act)}
+.field label{display:block;font-size:14px;font-weight:500;color:var(--sub)}
+.field:focus-within label{color:var(--act)}
+textarea{width:100%;border:0;border-radius:0;background:none;resize:none;display:block;font-size:16px;padding:4px 0}
+.field textarea{min-height:62px;overflow:hidden;outline:0}
+#save{display:block;width:100%;min-height:48px;margin-top:24px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:500}
+#save:disabled{opacity:.4}
+#state{font-size:13px;color:var(--sub);text-align:center;margin:10px 0;min-height:22px}
+input[type=search]{width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:0;font-size:16px;-webkit-appearance:none;appearance:none}
+input::placeholder{color:var(--sub);opacity:1}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#kinds{justify-content:space-between;gap:0;margin:8px 0 16px}
+#kinds button{padding:0;font-size:15px;color:var(--sub);border-bottom:2px solid transparent}
+#kinds [aria-pressed=true]{color:var(--ink);font-weight:500;border-color:var(--ink)}
+#count{margin:0 0 12px;text-align:center;font-size:14px;color:var(--sub)}
+#count b{font-size:20px;font-weight:500;color:var(--ink)}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin:4px 0 24px}
+#cal span{font-size:13px;color:var(--sub)}
+#cal button{padding:6px 0;border-radius:10px;font-size:14px;line-height:1.3;min-height:54px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#cal button:disabled{color:var(--sub);opacity:.45}
+#cal svg{width:22px;height:22px;color:var(--act)}
+#cal .dot{width:22px;height:22px;display:grid;place-items:center}
+#cal .dot.has::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--act)}
+#cal [aria-pressed=true]{background:var(--soft)}
+#cal .now{font-weight:700}
+.part{display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);padding:14px 0}
+.part b{font-size:14px;font-weight:500;color:var(--sub)}
+.part p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.none{color:var(--sub);font-size:15px}
+#open{color:var(--act);padding:0;margin-top:8px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line)}
+nav .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+nav button{min-height:54px;font-size:15px;color:var(--sub)}
+nav [aria-current=page]{color:var(--ink);font-weight:700}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:70px;background:var(--ink);color:var(--bg);border-radius:10px;padding:0 16px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 32px);min-height:44px;font-size:15px;z-index:2}
+#toast button{font-weight:700}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(540px,calc(100% - 32px));padding:20px}
+dialog::backdrop{background:#0008}
+dialog textarea{border-bottom:1px solid var(--line);min-height:120px;margin:8px 0 12px}
+dialog button{padding:0 10px}dialog .go{color:var(--act);font-weight:700}
+.del{color:var(--hot)}
+#bkline{margin:32px 0 0;font-size:14px;color:var(--sub)}#bk{padding:0;margin-right:10px;text-decoration:underline;text-underline-offset:4px}
+#bkd p{font-size:15px;margin:8px 0}#bkd button{padding:0;margin-right:20px;color:var(--act);font-weight:500}#bkd textarea{min-height:72px;max-height:30vh;border:1px solid var(--line);border-radius:8px;padding:8px}
+header{padding-top:calc(20px + env(safe-area-inset-top,0px))}nav{padding-bottom:env(safe-area-inset-bottom,0px)}main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+</style>
+</head>
+<body>
+<script>window.HITOKOTO_DEVICE=true;if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<header id="top"><div class="in">
+<div class="mon"><button id="dprev" aria-label="前の日">←</button><h1 id="date"></h1><button id="dnext" aria-label="次の日">→</button></div>
+<div id="moodbox"><div id="moods" role="group" aria-label="どんな日だったか"></div><p id="ask">どんな日だった？</p></div>
+</div></header>
+<main class="in">
+<section id="v-today">
+  <p id="note">読み込んでいます…</p>
+  <div class="field praise"><label for="f-praise">褒め</label><textarea id="f-praise" rows="2" disabled></textarea></div>
+  <div class="field reflect"><label for="f-reflect">反省</label><textarea id="f-reflect" rows="2" disabled></textarea></div>
+  <div class="field notice"><label for="f-notice">気づき</label><textarea id="f-notice" rows="2" disabled></textarea></div>
+  <button id="save" disabled>保存</button>
+  <p id="state" role="status"></p>
+</section>
+<section id="v-look" hidden>
+  <input type="search" id="q" aria-label="ノートを検索" placeholder="ノートを検索">
+  <div id="kinds" class="row" role="group" aria-label="表示するもの"></div>
+  <div id="calbox">
+    <div class="mon"><button id="prev" aria-label="前の月">←</button><h2 id="month"></h2><button id="next" aria-label="次の月">→</button></div>
+    <p id="count"></p>
+    <div id="cal"></div>
+  </div>
+  <h2 id="dayname"></h2><div id="daylist"></div>
+  <button class="go" id="open">このページを書く</button>
+  <p id="bkline"><button id="bk">バックアップ</button><span id="bklast"></span></p>
+</section>
+</main>
+<nav aria-label="画面"><div class="in"><button data-v="today">今日</button><button data-v="look">自分ノート</button></div></nav>
+<div id="toast" role="status" hidden><span></span><button hidden>元に戻す</button></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="ef">
+  <h2 id="dt">メモを編集</h2>
+  <textarea id="etext" aria-label="内容"></textarea>
+  <div class="row"><button type="button" class="del" id="edel">削除</button><button type="button" class="chip" id="ecancel" style="margin-left:auto">閉じる</button><button class="go" style="margin-left:0">保存</button></div>
+</form></dialog>
+<dialog id="bkd" aria-labelledby="bkt">
+  <h2 id="bkt">バックアップ</h2>
+  <p>記録をまとめてコピーして、メモアプリなどに貼り付けて保管できます。</p>
+  <button id="bcopy">記録をコピー</button><button id="bfile" hidden>ファイルに保存</button>
+  <p>控えておいた記録を戻すときは、ここに貼り付けてください。今ある記録は上書きしません。</p>
+  <textarea id="btext" aria-label="戻す記録"></textarea>
+  <button id="bin">記録を戻す</button><button id="bpick" hidden>ファイルから戻す</button><input type="file" id="bsel" accept=".json,application/json,text/plain" hidden>
+  <p id="bmsg" role="status"></p>
+  <button id="bclose">閉じる</button>
+</dialog>
+<script>
+{
+const $=i=>document.getElementById(i), WD='日月火水木金土';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const shift=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
+// 朝4時までは前の日として扱う
+const today=()=>key(new Date(Date.now()-4*36e5));
+const nice=k=>{const d=parse(k);return `${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`};
+const F=['praise','reflect','notice'], NAME={praise:'褒め',reflect:'反省',notice:'気づき'};
+const MOODS=[null,['最悪','M16 34Q24 26 32 34'],['悪','M17 33Q24 29 31 33'],['普通','M17 31H31'],['高','M17 29Q24 35 31 29'],['最高','M15 28Q24 41 33 28Z']];
+const face=n=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M17 19v2M31 19v2M${MOODS[n][1].slice(1)}"/></svg>`;
+
+let col=null, items=new Map(), ready=false, tab='today', cur=today(), shown=today(), day=today(), mon=today().slice(0,7), only='', editing=null, tt, st;
+let dirty=new Set(), pend=new Set(), job=null;
+
+const toast=(msg,undo)=>{const t=$('toast'),b=t.querySelector('button');t.firstElementChild.textContent=msg;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?6000:2500)};
+const why=e=>e&&e.code==='quota_exceeded'?'保存容量がいっぱいです':'保存できませんでした。もう一度お試しください';
+const fail=e=>toast(why(e));
+const page=k=>items.get('day-'+k), mood=k=>{const m=items.get('mood-'+k)?.mood;return MOODS[m]?m:0};
+
+// ---- 今日のページ(自動保存) ----
+const grow=t=>{t.style.height='auto';if(t.scrollHeight)t.style.height=t.scrollHeight+'px'};
+function fields(force){
+  const d=page(cur)||{};
+  for(const f of F){const t=$('f-'+f),v=d[f]||'';t.disabled=!ready;
+    if(force||(!dirty.has(f)&&!pend.has(f)&&document.activeElement!==t)){if(t.value!==v)t.value=v}
+    grow(t)}
+}
+async function flush(){
+  clearTimeout(st);
+  while(job)await job;
+  if(!dirty.size)return true;
+  if(!ready)return false;
+  const id='day-'+cur, k=cur, patch={};
+  for(const f of dirty)patch[f]=$('f-'+f).value;
+  pend=dirty;dirty=new Set();$('state').textContent='保存しています…';
+  let ok=true;
+  job=(async()=>{try{
+    if(items.has(id))await col.doc(id).update(patch);
+    else await col.doc(id).set({kind:'day',day:k,praise:'',reflect:'',notice:'',...patch,at:Date.now()});
+  }catch(e){ok=false;for(const f of pend)dirty.add(f);$('state').textContent=why(e)}})();
+  await job;job=null;pend=new Set();
+  if(ok&&!dirty.size)$('state').textContent='保存しました';
+  return ok;
+}
+for(const f of F){const t=$('f-'+f);t.oninput=()=>{dirty.add(f);grow(t);$('state').textContent='入力中…';clearTimeout(st);st=setTimeout(flush,800)};t.onblur=()=>flush()}
+async function go(k){if(k>today())return;if(!await flush()&&dirty.size){fail();return}cur=k;$('state').textContent='';tab='today';render();fields(true);scrollTo(0,0)}
+$('save').onclick=async()=>{const b=$('save');b.disabled=true;const ok=await flush();b.disabled=!ready;
+  if(!ok)fail();else toast(mood(cur)||wrote(page(cur))?'保存しました':'まだ何も書かれていません')};
+$('dprev').onclick=()=>go(shift(cur,-1));$('dnext').onclick=()=>go(shift(cur,1));
+
+$('moods').innerHTML=[1,2,3,4,5].map(n=>`<button data-m="${n}" aria-label="${MOODS[n][0]}">${face(n)}</button>`).join('');
+let busy=false;
+$('moods').onclick=async e=>{const b=e.target.closest('button');if(!b||!ready||busy)return;const n=+b.dataset.m,k=cur,r=col.doc('mood-'+k);busy=true;
+  try{if(mood(k)===n)await r.delete();else await r.set({kind:'mood',day:k,mood:n,at:Date.now()})}catch(x){fail(x)}busy=false};
+
+// ---- 表示 ----
+function render(){
+  const T=today(), t=tab==='today';
+  $('date').textContent=t?nice(cur):'自分ノート';
+  $('dprev').hidden=$('dnext').hidden=!t;$('dnext').disabled=cur>=T;
+  $('moodbox').hidden=!t;$('v-today').hidden=!t;$('v-look').hidden=t;
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  const m=mood(cur);$('moods').className=m?'set':'';
+  [...$('moods').children].forEach((b,i)=>{b.setAttribute('aria-pressed',m===i+1);b.disabled=!ready});
+  $('ask').textContent=m?MOODS[m][0]:cur===T?'今日はどんな日だった？':'この日はどんな日だった？';
+  $('save').disabled=!ready;
+  if(t)fields();else look();
+}
+const wrote=d=>d&&F.some(f=>(d[f]||'').trim());
+const part=(f,x,k)=>`<div class="part ${f}"><b>${k?nice(k)+(only?'':' '+NAME[f]):NAME[f]}</b><p>${esc(x)}</p></div>`;
+const memo=(m,k)=>`<button class="part memo" data-edit="${esc(m.id)}"><b>${k?nice(k)+' ':''}メモ</b><p>${esc(m.text)}</p></button>`;
+function look(){
+  const q=$('q').value.trim().toLowerCase(), all=[...items].map(([id,d])=>({id,...d}));
+  const days=all.filter(x=>x.kind==='day'), memos=all.filter(x=>x.kind==='memo').map(m=>({...m,day:key(new Date(m.at))}));
+  $('kinds').innerHTML=[['','カレンダー'],...F.map(f=>[f,NAME[f]])].map(o=>`<button class="chip" data-only="${o[0]}" aria-pressed="${only===o[0]}">${o[1]}</button>`).join('');
+  const listing=!!(q||only);$('calbox').hidden=listing;$('open').hidden=listing;
+  if(listing){
+    const hit=[];
+    for(const d of days)for(const f of only?[only]:F)if((d[f]||'').trim()&&d[f].toLowerCase().includes(q))hit.push([d.day,part(f,d[f],d.day)]);
+    if(!only)for(const m of memos)if(m.text.toLowerCase().includes(q))hit.push([m.day,memo(m,m.day)]);
+    hit.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
+    $('dayname').textContent=(only?NAME[only]:'検索結果')+` ${hit.length}件`;
+    $('daylist').innerHTML=hit.slice(0,200).map(h=>h[1]).join('')||`<p class="none">${q?'見つかりませんでした':'まだありません'}</p>`;return}
+  const[y,mm]=mon.split('-').map(Number), n=new Date(y,mm,0).getDate(), first=new Date(y,mm-1,1).getDay(), T=today();
+  const has=new Set([...days.filter(wrote),...memos].map(x=>x.day));
+  $('month').textContent=`${y}年${mm}月`;$('next').disabled=mon>=T.slice(0,7);
+  let h=[...WD].map(c=>`<span>${c}</span>`).join('')+'<span></span>'.repeat(first);
+  let c=0;
+  for(let d=1;d<=n;d++){const k=mon+'-'+p2(d),m=mood(k),w=has.has(k);if(m||w)c++;
+    h+=`<button data-day="${k}" ${k>T?'disabled':''} aria-pressed="${k===day}" aria-label="${nice(k)}${m?' '+MOODS[m][0]:''}${w?' 記録あり':''}" class="${k===T?'now':''}">${d}${m?face(m):`<div class="dot ${w?'has':''}"></div>`}</button>`}
+  $('cal').innerHTML=h;$('count').innerHTML=`<b>${c}</b> / ${n}日`;$('count').setAttribute('aria-label',`${n}日のうち${c}日記録`);
+  const m=mood(day),d=page(day)||{};
+  $('dayname').textContent=nice(day)+(m?' '+MOODS[m][0]:'');
+  $('daylist').innerHTML=F.filter(f=>(d[f]||'').trim()).map(f=>part(f,d[f])).join('')+memos.filter(x=>x.day===day).map(x=>memo(x)).join('')||'<p class="none">この日の文章はありません</p>';
+}
+document.querySelector('nav').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='today')return go(today());await flush();tab='look';day=cur;mon=day.slice(0,7);render();scrollTo(0,0)};
+$('open').onclick=()=>go(day);
+$('v-look').addEventListener('click',e=>{
+  const o=e.target.closest('[data-only]'),dy=e.target.closest('[data-day]'),ed=e.target.closest('[data-edit]');
+  if(o){only=o.dataset.only;render()}
+  else if(dy){day=dy.dataset.day;render()}
+  else if(ed){editing=ed.dataset.edit;$('etext').value=items.get(editing)?.text||'';$('dlg').showModal()}
+});
+$('ecancel').onclick=()=>$('dlg').close();
+$('ef').onsubmit=async e=>{e.preventDefault();const text=$('etext').value.trim();if(!text||!items.has(editing))return;$('dlg').close();try{await col.doc(editing).update({text});toast('保存しました')}catch(x){fail(x)}};
+$('edel').onclick=async()=>{const id=editing,d=items.get(id);$('dlg').close();if(!d)return;try{await col.doc(id).delete();toast('削除しました',()=>col.doc(id).set(d).catch(fail))}catch(x){fail(x)}};
+const move=n=>{const[y,m]=mon.split('-').map(Number);mon=key(new Date(y,m-1+n,1)).slice(0,7);day=mon===today().slice(0,7)?today():mon+'-01';render()};
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('q').oninput=()=>render();
+// 日付が変わっても、書きかけのページは動かさない
+const roll=()=>{const T=today();if(shown===T)return;if(cur===shown&&!dirty.size&&!pend.size&&!F.includes((document.activeElement?.id||'').slice(2))){const was=tab;cur=T;if(was==='today')fields(true)}shown=T;render()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else roll()});setInterval(roll,60000);
+
+// ---- バックアップ ----
+const dump=()=>JSON.stringify({app:'hitokoto',v:1,items:Object.fromEntries(items)});
+const last=k=>{try{if(k)localStorage.setItem('hitokoto-backup',k);return localStorage.getItem('hitokoto-backup')}catch{return k||null}};
+const lastLine=()=>{const k=last();$('bklast').textContent=/^\d{4}-\d\d-\d\d$/.test(k||'')?`前回 ${nice(k)}`:''};
+const tell=s=>$('bmsg').textContent=s;
+$('bk').onclick=()=>{tell('');$('btext').value='';$('bkd').showModal()};
+$('bclose').onclick=()=>$('bkd').close();
+$('bcopy').onclick=async()=>{if(!ready)return tell('まだ読み込み中です');const t=dump();try{await navigator.clipboard.writeText(t);last(today());lastLine();tell('コピーしました。メモアプリなどに貼り付けて保管してください。')}catch{$('btext').value=t;$('btext').select();tell('自動でコピーできませんでした。上の文字を全部選んでコピーしてください。')}};
+$('bfile').onclick=async()=>{const name=`hitokoto-${today()}.json`,f=new File([dump()],name,{type:'application/json'});
+  try{if(navigator.maxTouchPoints&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+    last(today());lastLine();tell('書き出しました。')}catch(e){if(e.name!=='AbortError')tell('書き出せませんでした。「記録をコピー」を使ってください。')}};
+// 形の合う記録だけを取り出す
+const DAY=/^\d{4}-\d\d-\d\d$/, str=x=>typeof x==='string'?x:'', num=x=>Number.isFinite(x)?x:0;
+const clean=(id,d)=>{if(!d||typeof d!=='object')return null;
+  if(d.kind==='day'&&DAY.test(d.day)&&id==='day-'+d.day)return{kind:'day',day:d.day,praise:str(d.praise),reflect:str(d.reflect),notice:str(d.notice),at:num(d.at)};
+  if(d.kind==='mood'&&DAY.test(d.day)&&id==='mood-'+d.day&&MOODS[d.mood])return{kind:'mood',day:d.day,mood:d.mood,at:num(d.at)};
+  if((d.kind==='memo'||d.kind==='task')&&/^[\w-]{1,100}$/.test(id)&&str(d.text)){const o={kind:d.kind,text:d.text,at:num(d.at)};if(d.kind==='task'){o.due=DAY.test(d.due)?d.due:null;o.done=num(d.done)||null}return o}
+  return null};
+let restoring=false;
+async function restore(t){
+  if(!ready||restoring)return;let src;
+  try{src=JSON.parse(t.trim());if(src.app!=='hitokoto'||!src.items)throw 0}catch{return tell('この文字は読み込めませんでした。途中で切れていないか確かめてください。')}
+  restoring=true;let n=0,skip=0;await flush();
+  try{for(const[id,d]of Object.entries(src.items)){const c=clean(id,d);if(!c)continue;
+      const now=items.get(id);if(now&&(now.kind!=='day'||wrote(now))){skip++;continue}
+      await col.doc(id).set(c);n++}
+    $('btext').value='';tell(`${n}件を戻しました。`+(skip?`すでに記録がある${skip}件はそのままです。`:''))}
+  catch(e){tell(`${n}件戻したところで止まりました。`+why(e))}
+  restoring=false;fields();
+}
+$('bin').onclick=()=>restore($('btext').value);
+$('bpick').onclick=()=>$('bsel').click();
+$('bsel').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)restore(await f.text())};
+lastLine();
+
+// ---- 保存先 ----
+// 独立版: この端末のブラウザの中に保存する
+function deviceStore(){
+  const K='hitokoto-data', subs=[], read=()=>JSON.parse(localStorage.getItem(K)||'{}');
+  const snap=m=>({docs:Object.entries(m).map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:false}});
+  const fire=()=>{const s=snap(read());subs.forEach(f=>f(s))};
+  const edit=fn=>{const m=read();fn(m);localStorage.setItem(K,JSON.stringify(m));fire()};
+  addEventListener('storage',e=>{if(e.key===K)fire()});
+  return{doc:id=>({set:async d=>edit(m=>{m[id]=d}),update:async d=>edit(m=>{m[id]={...m[id],...d}}),delete:async()=>edit(m=>{delete m[id]})}),
+    onSnapshot(f){subs.push(f);f(snap(read()))}};
+}
+const say=s=>{$('note').textContent=s||'';$('note').hidden=!s};
+async function connect(){
+  if(window.HITOKOTO_DEVICE){
+    $('bfile').hidden=$('bpick').hidden=false;
+    try{const c=deviceStore();col=c;c.onSnapshot(s=>{items=new Map(s.docs.map(d=>[d.id,d.data()]));ready=true;say('');render()});navigator.storage?.persist?.().catch(()=>{})}
+    catch{ready=false;say('このブラウザでは記録を保存できません。プライベートモードを切って開き直してください。');render()}
+    return}
+  const slow=setTimeout(()=>say('保存先につながるのを待っています。電波の状態も確認してください。'),10000);
+  const c=window.claude, off='この表示では保存できません。Claudeにログインして開いてください。';
+  try{
+    const[db,user]=c?.use?await Promise.all([c.use('db'),c.use('user')]):[];
+    const id=await user?.id();
+    if(!db||!id){clearTimeout(slow);say(off);return}
+    col=db.collection('data/users/'+id);
+    col.onSnapshot(s=>{items=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache&&!ready){clearTimeout(slow);ready=true;say('');if(dirty.size)st=setTimeout(flush,800)}render()},
+      ()=>{clearTimeout(slow);ready=false;say('保存先との接続が切れました。書いた文章をコピーしてから、ページを開き直してください。');render()});
+  }catch(x){clearTimeout(slow);say(off)}
+}
+const start=s=>{if(s?.cur){cur=s.cur;tab=s.tab;for(const[f,v]of s.draft){$('f-'+f).value=v;dirty.add(f)}if(ready&&dirty.size)flush()}render()};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({cur,tab,draft:[...new Set([...dirty,...pend])].map(f=>[f,$('f-'+f).value])}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+render();connect();
+}
+</script>
+</body>
+</html>
