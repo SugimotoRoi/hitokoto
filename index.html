@@ -5,16 +5,15 @@
 <title>ひとこと帳</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1b1b1d">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ひとこと帳">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#1c1c1f,#ededf0);--sub:light-dark(#6d6d75,#a0a0aa);--line:light-dark(#e4e4e8,#303036);--soft:light-dark(#f4f4f6,#212126);--act:light-dark(#2f5bd7,#8fabff);--hot:light-dark(#b3263e,#ff8fa0)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--bg:#1b1b1d;--ink:#e6e6e8;--sub:#a0a0a6;--line:#36363a;--soft:#29292c;--btn:#3b3b40;--act:#a9bbdc;--hot:#e2a0a0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;overflow-x:clip}
@@ -34,7 +33,7 @@ h2{font-size:17px}
 #ask{margin:0;height:24px;text-align:center;font-size:14px;color:var(--sub)}
 #moods{display:flex;justify-content:space-between;max-width:340px;margin:16px auto 6px}
 #moods button{width:52px;height:52px;padding:6px;border-radius:50%;color:var(--sub)}
-#moods [aria-pressed=true]{color:var(--act)}
+#moods [aria-pressed=true] svg{color:var(--bg);background:var(--act);border-radius:50%}
 svg{display:block;width:100%}
 main{padding-bottom:100px}
 #note{font-size:14px;color:var(--sub);text-align:center;margin:12px 0 0}
@@ -44,7 +43,7 @@ main{padding-bottom:100px}
 .field:focus-within label{color:var(--act)}
 textarea{width:100%;border:0;border-radius:0;background:none;resize:none;display:block;font-size:16px;padding:4px 0}
 .field textarea{min-height:62px;overflow:hidden;outline:0}
-#save{display:block;width:100%;min-height:48px;margin-top:24px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:500}
+#save{display:block;width:100%;min-height:48px;margin-top:24px;border-radius:10px;background:var(--btn);font-weight:500}
 #save:disabled{opacity:.4}
 #state{font-size:13px;color:var(--sub);text-align:center;margin:10px 0;min-height:22px}
 input[type=search]{width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:0;font-size:16px;-webkit-appearance:none;appearance:none}
@@ -70,12 +69,38 @@ input::placeholder{color:var(--sub);opacity:1}
 .none{color:var(--sub);font-size:15px}
 #open{color:var(--act);padding:0;margin-top:8px}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line)}
-nav .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+nav .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 nav button{min-height:54px;font-size:15px;color:var(--sub)}
 nav [aria-current=page]{color:var(--ink);font-weight:700}
-#toast{position:fixed;left:50%;translate:-50% 0;bottom:70px;background:var(--ink);color:var(--bg);border-radius:10px;padding:0 16px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 32px);min-height:44px;font-size:15px;z-index:2}
+#tform{margin-bottom:16px}
+#tform .row{flex-wrap:nowrap}
+#tform .row:first-child{border-bottom:1px solid var(--sub)}
+#tform .row:first-child:focus-within{border-color:var(--act)}
+#ttext{flex:1;border:0;background:none;outline:0;min-height:48px;font-size:16px;padding:0;border-radius:0}
+#tadd{color:var(--act);font-weight:500;padding:0;white-space:nowrap}#tadd:disabled{opacity:.4}
+.dl{font-size:14px;color:var(--sub)}
+.dl input{border:0;background:none;color:var(--ink);font-size:16px;min-height:44px;padding:0}
+.dl button{color:var(--act);padding:0;font-size:14px}
+.task{border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:flex-start}
+.pv{display:block;font-size:14px;line-height:1.5;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{padding:0 0 10px 33px}
+.more textarea{background:var(--soft);border-radius:10px;padding:10px 12px;min-height:84px;overflow:hidden;outline:0}
+.more textarea:focus{box-shadow:0 0 0 1.5px var(--act)}
+.more .row{justify-content:space-between;font-size:14px;color:var(--sub)}
+.more button{color:var(--act);padding:0;font-size:14px}
+.tick{flex:none;width:44px;margin-left:-11px;min-height:52px;display:grid;place-items:center;padding:0}
+.tick i{width:22px;height:22px;border:1.6px solid var(--sub);border-radius:50%;display:grid;place-items:center}
+.tick[aria-checked=true] i{background:var(--act);border-color:var(--act)}
+.tick[aria-checked=true] i::after{content:"";width:9px;height:5px;border:solid var(--bg);border-width:0 0 2px 2px;rotate:-45deg;translate:0 -1px}
+.ttxt{flex:1;text-align:left;padding:12px 0;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.due{flex:none;font-size:13px;color:var(--sub);padding:14px 0 0 12px}.due.hot{color:var(--hot)}
+.fin .tt{color:var(--sub);text-decoration:line-through}
+summary{min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--sub);cursor:pointer;margin-top:20px}
+summary::before{content:"";width:6px;height:6px;border:solid;border-width:0 1.5px 1.5px 0;rotate:-45deg;margin-right:10px}details[open] summary::before{rotate:45deg}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:70px;background:var(--btn);box-shadow:0 4px 16px #0006;border-radius:10px;padding:0 16px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 32px);min-height:44px;font-size:15px;z-index:2}
 #toast button{font-weight:700}
-dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(540px,calc(100% - 32px));padding:20px}
+dialog{border:0;border-radius:14px;background:var(--soft);color:var(--ink);width:min(540px,calc(100% - 32px));padding:20px}
 dialog::backdrop{background:#0008}
 dialog textarea{border-bottom:1px solid var(--line);min-height:120px;margin:8px 0 12px}
 dialog button{padding:0 10px}dialog .go{color:var(--act);font-weight:700}
@@ -100,6 +125,15 @@ header{padding-top:calc(20px + env(safe-area-inset-top,0px))}nav{padding-bottom:
   <button id="save" disabled>保存</button>
   <p id="state" role="status"></p>
 </section>
+<section id="v-tasks" hidden>
+  <form id="tform">
+    <div class="row"><input id="ttext" aria-label="やることを追加" placeholder="やることを書く" autocomplete="off" enterkeyhint="done"><button id="tadd" disabled>追加</button></div>
+    <div class="row dl"><label for="tdue">締切</label><input type="date" id="tdue"><button type="button" id="tclear" hidden>なしにする</button></div>
+  </form>
+  <p class="none" id="tnone" hidden>やることはありません</p>
+  <div id="tlist"></div>
+  <details id="tfin" hidden><summary></summary><div id="flist"></div></details>
+</section>
 <section id="v-look" hidden>
   <input type="search" id="q" aria-label="ノートを検索" placeholder="ノートを検索">
   <div id="kinds" class="row" role="group" aria-label="表示するもの"></div>
@@ -113,11 +147,12 @@ header{padding-top:calc(20px + env(safe-area-inset-top,0px))}nav{padding-bottom:
   <p id="bkline"><button id="bk">バックアップ</button><span id="bklast"></span></p>
 </section>
 </main>
-<nav aria-label="画面"><div class="in"><button data-v="today">今日</button><button data-v="look">自分ノート</button></div></nav>
+<nav aria-label="画面"><div class="in"><button data-v="today">今日</button><button data-v="tasks">やること</button><button data-v="look">自分ノート</button></div></nav>
 <div id="toast" role="status" hidden><span></span><button hidden>元に戻す</button></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="ef">
   <h2 id="dt">メモを編集</h2>
   <textarea id="etext" aria-label="内容"></textarea>
+  <div class="row dl" id="eduebox"><label for="edue">締切</label><input type="date" id="edue"><button type="button" id="eclear">なしにする</button></div>
   <div class="row"><button type="button" class="del" id="edel">削除</button><button type="button" class="chip" id="ecancel" style="margin-left:auto">閉じる</button><button class="go" style="margin-left:0">保存</button></div>
 </form></dialog>
 <dialog id="bkd" aria-labelledby="bkt">
@@ -192,16 +227,72 @@ $('moods').onclick=async e=>{const b=e.target.closest('button');if(!b||!ready||b
 // ---- 表示 ----
 function render(){
   const T=today(), t=tab==='today';
-  $('date').textContent=t?nice(cur):'自分ノート';
+  $('date').textContent=t?nice(cur):tab==='tasks'?'やること':'自分ノート';
   $('dprev').hidden=$('dnext').hidden=!t;$('dnext').disabled=cur>=T;
-  $('moodbox').hidden=!t;$('v-today').hidden=!t;$('v-look').hidden=t;
+  $('moodbox').hidden=!t;$('v-today').hidden=!t;$('v-look').hidden=tab!=='look';$('v-tasks').hidden=tab!=='tasks';
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const m=mood(cur);$('moods').className=m?'set':'';
   [...$('moods').children].forEach((b,i)=>{b.setAttribute('aria-pressed',m===i+1);b.disabled=!ready});
   $('ask').textContent=m?MOODS[m][0]:cur===T?'今日はどんな日だった？':'この日はどんな日だった？';
   $('save').disabled=!ready;
-  if(t)fields();else look();
+  if(t)fields();else if(tab==='tasks')tasks();else look();
 }
+// ---- やること ----
+const left=k=>{const n=Math.round((parse(k)-parse(today()))/864e5);return n<0?[`${-n}日すぎ`,1]:n===0?['今日まで',1]:n===1?['明日まで',1]:[`あと${n}日`,0]};
+// 行は作り直さず使い回す(メモを書いている途中で欄が消えないように)
+const rows=new Map(), drafts=new Map(), saving=new Map(), timers=new Map();
+let opened='';
+function row(t){
+  let el=rows.get(t.id);
+  if(!el){el=document.createElement('div');el.innerHTML='<div class="top"><button class="tick" role="checkbox"><i></i></button><button class="ttxt"><span class="tt"></span><span class="pv"></span></button><span class="due"></span></div><div class="more"><textarea rows="3" aria-label="メモ" placeholder="メモ"></textarea><div class="row"><button class="ed">内容・締切を編集</button><span class="ms" role="status"></span></div></div>';el.dataset.id=t.id;rows.set(t.id,el)}
+  const q=c=>el.querySelector(c),l=t.due&&!t.done?left(t.due):null,d=t.due?t.due.split('-').map(Number):0,on=opened===t.id,memo=drafts.has(t.id)?drafts.get(t.id):t.memo||'',ta=q('textarea');
+  el.className='task'+(t.done?' fin':'');
+  q('.tick').setAttribute('aria-checked',!!t.done);q('.tick').setAttribute('aria-label',t.text+' 完了');q('.tick').disabled=false;
+  q('.tt').textContent=t.text;q('.ttxt').setAttribute('aria-expanded',on);
+  q('.pv').textContent=memo.trim().split('\n')[0];q('.pv').hidden=on||!memo.trim();
+  q('.due').hidden=!l;if(l){q('.due').className='due'+(l[1]?' hot':'');q('.due').textContent=`${d[1]}/${d[2]} ${l[0]}`}
+  q('.more').hidden=!on;if(ta.value!==memo&&document.activeElement!==ta)ta.value=memo;
+  return el;
+}
+function place(box,list){let c=box.firstElementChild;for(const t of list){const el=row(t);if(el===c)c=c.nextElementSibling;else box.insertBefore(el,c)}while(c){const n=c.nextElementSibling;c.remove();c=n}}
+function tasks(){
+  const all=[...items].map(([id,d])=>({id,...d})).filter(x=>x.kind==='task'), open=all.filter(t=>!t.done), fin=all.filter(t=>t.done).sort((a,b)=>b.done-a.done);
+  open.sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:a.at-b.at);
+  $('tadd').disabled=!ready||!$('ttext').value.trim();$('tclear').hidden=!$('tdue').value;
+  $('tnone').hidden=!ready||!!open.length;
+  $('tfin').hidden=!fin.length;$('tfin').firstElementChild.textContent=`終わったこと ${fin.length}件`;
+  place($('tlist'),open);place($('flist'),fin.slice(0,100));
+  for(const id of rows.keys())if(!items.has(id))rows.delete(id);
+  const ta=rows.get(opened)?.querySelector('textarea');if(ta)grow(ta);
+}
+async function saveMemo(id){
+  clearTimeout(timers.get(id));
+  while(saving.has(id))await saving.get(id);
+  if(!drafts.has(id)||!ready)return;
+  if(!items.has(id)){drafts.delete(id);return}
+  const v=drafts.get(id),ms=rows.get(id)?.querySelector('.ms');
+  const p=(async()=>{try{await col.doc(id).update({memo:v});if(drafts.get(id)===v){drafts.delete(id);if(ms)ms.textContent='保存しました'}}catch(e){if(ms)ms.textContent='';fail(e)}})();
+  saving.set(id,p);await p;saving.delete(id);
+}
+$('v-tasks').addEventListener('input',e=>{if(!e.target.matches('.more textarea'))return;const id=e.target.closest('.task').dataset.id;drafts.set(id,e.target.value);grow(e.target);rows.get(id).querySelector('.ms').textContent='入力中…';clearTimeout(timers.get(id));timers.set(id,setTimeout(()=>saveMemo(id),800))});
+$('v-tasks').addEventListener('focusout',e=>{if(e.target.matches('.more textarea'))saveMemo(e.target.closest('.task').dataset.id)});
+$('ttext').oninput=()=>{$('tadd').disabled=!ready||!$('ttext').value.trim()};
+$('tdue').oninput=()=>{$('tclear').hidden=!$('tdue').value};
+$('tclear').onclick=()=>{$('tdue').value='';$('tclear').hidden=true};
+$('tform').onsubmit=async e=>{e.preventDefault();const text=$('ttext').value.trim(),due=$('tdue').value;if(!text||!ready)return;
+  $('ttext').value=$('tdue').value='';$('tadd').disabled=$('tclear').hidden=true;
+  try{await col.doc('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set({kind:'task',text,at:Date.now(),due:due||null,done:null,memo:''})}
+  catch(x){if(!$('ttext').value){$('ttext').value=text;$('tdue').value=due}tasks();fail(x)}};
+$('v-tasks').addEventListener('click',async e=>{
+  const el=e.target.closest('.task');if(!el)return;const id=el.dataset.id,t=e.target.closest('.tick');
+  if(e.target.closest('.ed')){await saveMemo(id);edit(id)}
+  else if(e.target.closest('.ttxt')){opened=opened===id?'':id;el.querySelector('.ms').textContent='';tasks()}
+  else if(t&&ready&&!t.disabled){const d=items.get(id);if(!d)return;t.disabled=true;await saveMemo(id);
+    try{await col.doc(id).update({done:d.done?null:Date.now()});if(!d.done){if(opened===id){opened='';tasks()}toast('完了にしました',()=>col.doc(id).update({done:null}).catch(fail))}}catch(y){t.disabled=false;fail(y)}}
+});
+function edit(id){const d=items.get(id);if(!d)return;editing=id;const k=d.kind==='task';$('dt').textContent=k?'やることを編集':'メモを編集';$('etext').value=d.text;$('eduebox').hidden=!k;$('edue').value=d.due||'';$('dlg').showModal()}
+$('eclear').onclick=()=>{$('edue').value=''};
+
 const wrote=d=>d&&F.some(f=>(d[f]||'').trim());
 const part=(f,x,k)=>`<div class="part ${f}"><b>${k?nice(k)+(only?'':' '+NAME[f]):NAME[f]}</b><p>${esc(x)}</p></div>`;
 const memo=(m,k)=>`<button class="part memo" data-edit="${esc(m.id)}"><b>${k?nice(k)+' ':''}メモ</b><p>${esc(m.text)}</p></button>`;
@@ -229,23 +320,23 @@ function look(){
   $('dayname').textContent=nice(day)+(m?' '+MOODS[m][0]:'');
   $('daylist').innerHTML=F.filter(f=>(d[f]||'').trim()).map(f=>part(f,d[f])).join('')+memos.filter(x=>x.day===day).map(x=>memo(x)).join('')||'<p class="none">この日の文章はありません</p>';
 }
-document.querySelector('nav').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='today')return go(today());await flush();tab='look';day=cur;mon=day.slice(0,7);render();scrollTo(0,0)};
+document.querySelector('nav').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='today')return go(today());await flush();tab=b.dataset.v;if(tab==='look'){day=cur;mon=day.slice(0,7)}render();scrollTo(0,0)};
 $('open').onclick=()=>go(day);
 $('v-look').addEventListener('click',e=>{
   const o=e.target.closest('[data-only]'),dy=e.target.closest('[data-day]'),ed=e.target.closest('[data-edit]');
   if(o){only=o.dataset.only;render()}
   else if(dy){day=dy.dataset.day;render()}
-  else if(ed){editing=ed.dataset.edit;$('etext').value=items.get(editing)?.text||'';$('dlg').showModal()}
+  else if(ed)edit(ed.dataset.edit)
 });
 $('ecancel').onclick=()=>$('dlg').close();
-$('ef').onsubmit=async e=>{e.preventDefault();const text=$('etext').value.trim();if(!text||!items.has(editing))return;$('dlg').close();try{await col.doc(editing).update({text});toast('保存しました')}catch(x){fail(x)}};
+$('ef').onsubmit=async e=>{e.preventDefault();const text=$('etext').value.trim();if(!text||!items.has(editing))return;$('dlg').close();try{await col.doc(editing).update(items.get(editing).kind==='task'?{text,due:$('edue').value||null}:{text});toast('保存しました')}catch(x){fail(x)}};
 $('edel').onclick=async()=>{const id=editing,d=items.get(id);$('dlg').close();if(!d)return;try{await col.doc(id).delete();toast('削除しました',()=>col.doc(id).set(d).catch(fail))}catch(x){fail(x)}};
 const move=n=>{const[y,m]=mon.split('-').map(Number);mon=key(new Date(y,m-1+n,1)).slice(0,7);day=mon===today().slice(0,7)?today():mon+'-01';render()};
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('q').oninput=()=>render();
 // 日付が変わっても、書きかけのページは動かさない
 const roll=()=>{const T=today();if(shown===T)return;if(cur===shown&&!dirty.size&&!pend.size&&!F.includes((document.activeElement?.id||'').slice(2))){const was=tab;cur=T;if(was==='today')fields(true)}shown=T;render()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else roll()});setInterval(roll,60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();for(const id of drafts.keys())saveMemo(id)}else roll()});setInterval(roll,60000);
 
 // ---- バックアップ ----
 const dump=()=>JSON.stringify({app:'hitokoto',v:1,items:Object.fromEntries(items)});
@@ -264,7 +355,7 @@ const DAY=/^\d{4}-\d\d-\d\d$/, str=x=>typeof x==='string'?x:'', num=x=>Number.is
 const clean=(id,d)=>{if(!d||typeof d!=='object')return null;
   if(d.kind==='day'&&DAY.test(d.day)&&id==='day-'+d.day)return{kind:'day',day:d.day,praise:str(d.praise),reflect:str(d.reflect),notice:str(d.notice),at:num(d.at)};
   if(d.kind==='mood'&&DAY.test(d.day)&&id==='mood-'+d.day&&MOODS[d.mood])return{kind:'mood',day:d.day,mood:d.mood,at:num(d.at)};
-  if((d.kind==='memo'||d.kind==='task')&&/^[\w-]{1,100}$/.test(id)&&str(d.text)){const o={kind:d.kind,text:d.text,at:num(d.at)};if(d.kind==='task'){o.due=DAY.test(d.due)?d.due:null;o.done=num(d.done)||null}return o}
+  if((d.kind==='memo'||d.kind==='task')&&/^[\w-]{1,100}$/.test(id)&&str(d.text)){const o={kind:d.kind,text:d.text,at:num(d.at)};if(d.kind==='task'){o.due=DAY.test(d.due)?d.due:null;o.done=num(d.done)||null;o.memo=str(d.memo)}return o}
   return null};
 let restoring=false;
 async function restore(t){
