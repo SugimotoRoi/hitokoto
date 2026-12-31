@@ -66,25 +66,27 @@ input::placeholder{color:var(--sub);opacity:1}
 .part{display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);padding:14px 0}
 .part b{font-size:14px;font-weight:500;color:var(--sub)}
 .part p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.part .ans{color:var(--sub);font-size:15px}
 .none{color:var(--sub);font-size:15px}
 #open{color:var(--act);padding:0;margin-top:8px}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line)}
-nav .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 nav button{min-height:54px;font-size:15px;color:var(--sub)}
 nav [aria-current=page]{color:var(--ink);font-weight:700}
-#tform{margin-bottom:16px}
-#tform .row{flex-wrap:nowrap}
-#tform .row:first-child{border-bottom:1px solid var(--sub)}
-#tform .row:first-child:focus-within{border-color:var(--act)}
-#ttext{flex:1;border:0;background:none;outline:0;min-height:48px;font-size:16px;padding:0;border-radius:0}
-#tadd{color:var(--act);font-weight:500;padding:0;white-space:nowrap}#tadd:disabled{opacity:.4}
+#tform,#aform{margin-bottom:16px}
+#tform .row,#aform .row{flex-wrap:nowrap}
+#tform .row:first-child,#aform .row:first-child{border-bottom:1px solid var(--sub)}
+#tform .row:first-child:focus-within,#aform .row:first-child:focus-within{border-color:var(--act)}
+#ttext,#atext{flex:1;border:0;background:none;outline:0;min-height:48px;font-size:16px;padding:0;border-radius:0}
+#tadd,#aadd{color:var(--act);font-weight:500;padding:0;white-space:nowrap}#tadd:disabled,#aadd:disabled{opacity:.4}
 .dl{font-size:14px;color:var(--sub)}
 .dl input{border:0;background:none;color:var(--ink);font-size:16px;min-height:44px;padding:0}
 .dl button{color:var(--act);padding:0;font-size:14px}
 .task{border-bottom:1px solid var(--line)}
 .top{display:flex;align-items:flex-start}
 .pv{display:block;font-size:14px;line-height:1.5;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.more{padding:0 0 10px 33px}
+.more{padding:0 0 10px 33px}#alist .more{padding-left:0}
+.more label{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
 .more textarea{background:var(--soft);border-radius:10px;padding:10px 12px;min-height:84px;overflow:hidden;outline:0}
 .more textarea:focus{box-shadow:0 0 0 1.5px var(--act)}
 .more .row{justify-content:space-between;font-size:14px;color:var(--sub)}
@@ -122,6 +124,7 @@ header{padding-top:calc(20px + env(safe-area-inset-top,0px))}nav{padding-bottom:
   <div class="field praise"><label for="f-praise">褒め</label><textarea id="f-praise" rows="2" disabled></textarea></div>
   <div class="field reflect"><label for="f-reflect">反省</label><textarea id="f-reflect" rows="2" disabled></textarea></div>
   <div class="field notice"><label for="f-notice">気づき</label><textarea id="f-notice" rows="2" disabled></textarea></div>
+  <div class="field diary"><label for="f-diary">日記</label><textarea id="f-diary" rows="3" disabled></textarea></div>
   <button id="save" disabled>保存</button>
   <p id="state" role="status"></p>
 </section>
@@ -133,6 +136,11 @@ header{padding-top:calc(20px + env(safe-area-inset-top,0px))}nav{padding-bottom:
   <p class="none" id="tnone" hidden>やることはありません</p>
   <div id="tlist"></div>
   <details id="tfin" hidden><summary></summary><div id="flist"></div></details>
+</section>
+<section id="v-asks" hidden>
+  <form id="aform"><div class="row"><input id="atext" aria-label="疑問を追加" placeholder="疑問に思ったこと" autocomplete="off" enterkeyhint="done"><button id="aadd" disabled>追加</button></div></form>
+  <p class="none" id="anone" hidden>疑問はまだありません</p>
+  <div id="alist"></div>
 </section>
 <section id="v-look" hidden>
   <input type="search" id="q" aria-label="ノートを検索" placeholder="ノートを検索">
@@ -147,7 +155,7 @@ header{padding-top:calc(20px + env(safe-area-inset-top,0px))}nav{padding-bottom:
   <p id="bkline"><button id="bk">バックアップ</button><span id="bklast"></span></p>
 </section>
 </main>
-<nav aria-label="画面"><div class="in"><button data-v="today">今日</button><button data-v="tasks">やること</button><button data-v="look">自分ノート</button></div></nav>
+<nav aria-label="画面"><div class="in"><button data-v="today">今日</button><button data-v="tasks">やること</button><button data-v="asks">疑問</button><button data-v="look">自分ノート</button></div></nav>
 <div id="toast" role="status" hidden><span></span><button hidden>元に戻す</button></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="ef">
   <h2 id="dt">メモを編集</h2>
@@ -176,7 +184,7 @@ const shift=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
 // 朝4時までは前の日として扱う
 const today=()=>key(new Date(Date.now()-4*36e5));
 const nice=k=>{const d=parse(k);return `${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`};
-const F=['praise','reflect','notice'], NAME={praise:'褒め',reflect:'反省',notice:'気づき'};
+const F=['praise','reflect','notice','diary'], NAME={praise:'褒め',reflect:'反省',notice:'気づき',diary:'日記'};
 const MOODS=[null,['最悪','M16 34Q24 26 32 34'],['悪','M17 33Q24 29 31 33'],['普通','M17 31H31'],['高','M17 29Q24 35 31 29'],['最高','M15 28Q24 41 33 28Z']];
 const face=n=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M17 19v2M31 19v2M${MOODS[n][1].slice(1)}"/></svg>`;
 
@@ -207,7 +215,7 @@ async function flush(){
   let ok=true;
   job=(async()=>{try{
     if(items.has(id))await col.doc(id).update(patch);
-    else await col.doc(id).set({kind:'day',day:k,praise:'',reflect:'',notice:'',...patch,at:Date.now()});
+    else await col.doc(id).set({kind:'day',day:k,praise:'',reflect:'',notice:'',diary:'',...patch,at:Date.now()});
   }catch(e){ok=false;for(const f of pend)dirty.add(f);$('state').textContent=why(e)}})();
   await job;job=null;pend=new Set();
   if(ok&&!dirty.size)$('state').textContent='保存しました';
@@ -227,27 +235,30 @@ $('moods').onclick=async e=>{const b=e.target.closest('button');if(!b||!ready||b
 // ---- 表示 ----
 function render(){
   const T=today(), t=tab==='today';
-  $('date').textContent=t?nice(cur):tab==='tasks'?'やること':'自分ノート';
+  $('date').textContent=t?nice(cur):tab==='tasks'?'やること':tab==='asks'?'疑問':'自分ノート';
   $('dprev').hidden=$('dnext').hidden=!t;$('dnext').disabled=cur>=T;
-  $('moodbox').hidden=!t;$('v-today').hidden=!t;$('v-look').hidden=tab!=='look';$('v-tasks').hidden=tab!=='tasks';
+  $('moodbox').hidden=!t;$('v-today').hidden=!t;$('v-look').hidden=tab!=='look';$('v-tasks').hidden=tab!=='tasks';$('v-asks').hidden=tab!=='asks';
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const m=mood(cur);$('moods').className=m?'set':'';
   [...$('moods').children].forEach((b,i)=>{b.setAttribute('aria-pressed',m===i+1);b.disabled=!ready});
   $('ask').textContent=m?MOODS[m][0]:cur===T?'今日はどんな日だった？':'この日はどんな日だった？';
   $('save').disabled=!ready;
-  if(t)fields();else if(tab==='tasks')tasks();else look();
+  if(t)fields();else if(tab==='tasks')tasks();else if(tab==='asks')asks();else look();
 }
 // ---- やること ----
 const left=k=>{const n=Math.round((parse(k)-parse(today()))/864e5);return n<0?[`${-n}日すぎ`,1]:n===0?['今日まで',1]:n===1?['明日まで',1]:[`あと${n}日`,0]};
 // 行は作り直さず使い回す(メモを書いている途中で欄が消えないように)
 const rows=new Map(), drafts=new Map(), saving=new Map(), timers=new Map();
 let opened='';
+const sub=d=>d.kind==='ask'?'answer':'memo';
 function row(t){
+  const ask=t.kind==='ask';
   let el=rows.get(t.id);
-  if(!el){el=document.createElement('div');el.innerHTML='<div class="top"><button class="tick" role="checkbox"><i></i></button><button class="ttxt"><span class="tt"></span><span class="pv"></span></button><span class="due"></span></div><div class="more"><textarea rows="3" aria-label="メモ" placeholder="メモ"></textarea><div class="row"><button class="ed">内容・締切を編集</button><span class="ms" role="status"></span></div></div>';el.dataset.id=t.id;rows.set(t.id,el)}
-  const q=c=>el.querySelector(c),l=t.due&&!t.done?left(t.due):null,d=t.due?t.due.split('-').map(Number):0,on=opened===t.id,memo=drafts.has(t.id)?drafts.get(t.id):t.memo||'',ta=q('textarea');
+  if(!el){el=document.createElement('div');el.innerHTML='<div class="top"><button class="tick" role="checkbox"><i></i></button><button class="ttxt"><span class="tt"></span><span class="pv"></span></button><span class="due"></span></div><div class="more"><textarea rows="3" aria-label="メモ" placeholder="メモ"></textarea><div class="row"><button class="ed">内容・締切を編集</button><span class="ms" role="status"></span></div></div>';el.dataset.id=t.id;rows.set(t.id,el);
+    if(ask){const m=el.querySelector('textarea'),b=document.createElement('label');el.querySelector('.tick').remove();b.textContent='調べたこと';b.htmlFor=m.id='a-'+t.id;m.placeholder='';m.removeAttribute('aria-label');m.before(b);el.querySelector('.ed').textContent='疑問を編集'}}
+  const q=c=>el.querySelector(c),l=t.due&&!t.done?left(t.due):null,d=t.due?t.due.split('-').map(Number):0,on=opened===t.id,memo=drafts.has(t.id)?drafts.get(t.id):t[sub(t)]||'',ta=q('textarea');
   el.className='task'+(t.done?' fin':'');
-  q('.tick').setAttribute('aria-checked',!!t.done);q('.tick').setAttribute('aria-label',t.text+' 完了');q('.tick').disabled=false;
+  if(!ask){const k=q('.tick');k.setAttribute('aria-checked',!!t.done);k.setAttribute('aria-label',t.text+' 完了');k.disabled=false}
   q('.tt').textContent=t.text;q('.ttxt').setAttribute('aria-expanded',on);
   q('.pv').textContent=memo.trim().split('\n')[0];q('.pv').hidden=on||!memo.trim();
   q('.due').hidden=!l;if(l){q('.due').className='due'+(l[1]?' hot':'');q('.due').textContent=`${d[1]}/${d[2]} ${l[0]}`}
@@ -255,6 +266,12 @@ function row(t){
   return el;
 }
 function place(box,list){let c=box.firstElementChild;for(const t of list){const el=row(t);if(el===c)c=c.nextElementSibling;else box.insertBefore(el,c)}while(c){const n=c.nextElementSibling;c.remove();c=n}}
+const growOpen=()=>{const ta=rows.get(opened)?.querySelector('textarea');if(ta)grow(ta)};
+function asks(){
+  const all=[...items].map(([id,d])=>({id,...d})).filter(x=>x.kind==='ask').sort((a,b)=>b.at-a.at);
+  $('aadd').disabled=!ready||!$('atext').value.trim();$('anone').hidden=!ready||!!all.length;
+  place($('alist'),all);growOpen();
+}
 function tasks(){
   const all=[...items].map(([id,d])=>({id,...d})).filter(x=>x.kind==='task'), open=all.filter(t=>!t.done), fin=all.filter(t=>t.done).sort((a,b)=>b.done-a.done);
   open.sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:a.at-b.at);
@@ -263,7 +280,7 @@ function tasks(){
   $('tfin').hidden=!fin.length;$('tfin').firstElementChild.textContent=`終わったこと ${fin.length}件`;
   place($('tlist'),open);place($('flist'),fin.slice(0,100));
   for(const id of rows.keys())if(!items.has(id))rows.delete(id);
-  const ta=rows.get(opened)?.querySelector('textarea');if(ta)grow(ta);
+  growOpen();
 }
 async function saveMemo(id){
   clearTimeout(timers.get(id));
@@ -271,11 +288,13 @@ async function saveMemo(id){
   if(!drafts.has(id)||!ready)return;
   if(!items.has(id)){drafts.delete(id);return}
   const v=drafts.get(id),ms=rows.get(id)?.querySelector('.ms');
-  const p=(async()=>{try{await col.doc(id).update({memo:v});if(drafts.get(id)===v){drafts.delete(id);if(ms)ms.textContent='保存しました'}}catch(e){if(ms)ms.textContent='';fail(e)}})();
+  const p=(async()=>{try{await col.doc(id).update({[sub(items.get(id))]:v});if(drafts.get(id)===v){drafts.delete(id);if(ms)ms.textContent='保存しました'}}catch(e){if(ms)ms.textContent='';fail(e)}})();
   saving.set(id,p);await p;saving.delete(id);
 }
-$('v-tasks').addEventListener('input',e=>{if(!e.target.matches('.more textarea'))return;const id=e.target.closest('.task').dataset.id;drafts.set(id,e.target.value);grow(e.target);rows.get(id).querySelector('.ms').textContent='入力中…';clearTimeout(timers.get(id));timers.set(id,setTimeout(()=>saveMemo(id),800))});
-$('v-tasks').addEventListener('focusout',e=>{if(e.target.matches('.more textarea'))saveMemo(e.target.closest('.task').dataset.id)});
+for(const v of['v-tasks','v-asks']){
+$(v).addEventListener('input',e=>{if(!e.target.matches('.more textarea'))return;const id=e.target.closest('.task').dataset.id;drafts.set(id,e.target.value);grow(e.target);rows.get(id).querySelector('.ms').textContent='入力中…';clearTimeout(timers.get(id));timers.set(id,setTimeout(()=>saveMemo(id),800))});
+$(v).addEventListener('focusout',e=>{if(e.target.matches('.more textarea'))saveMemo(e.target.closest('.task').dataset.id)});
+}
 $('ttext').oninput=()=>{$('tadd').disabled=!ready||!$('ttext').value.trim()};
 $('tdue').oninput=()=>{$('tclear').hidden=!$('tdue').value};
 $('tclear').onclick=()=>{$('tdue').value='';$('tclear').hidden=true};
@@ -283,14 +302,18 @@ $('tform').onsubmit=async e=>{e.preventDefault();const text=$('ttext').value.tri
   $('ttext').value=$('tdue').value='';$('tadd').disabled=$('tclear').hidden=true;
   try{await col.doc('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set({kind:'task',text,at:Date.now(),due:due||null,done:null,memo:''})}
   catch(x){if(!$('ttext').value){$('ttext').value=text;$('tdue').value=due}tasks();fail(x)}};
-$('v-tasks').addEventListener('click',async e=>{
+for(const v of['v-tasks','v-asks'])$(v).addEventListener('click',async e=>{
   const el=e.target.closest('.task');if(!el)return;const id=el.dataset.id,t=e.target.closest('.tick');
   if(e.target.closest('.ed')){await saveMemo(id);edit(id)}
-  else if(e.target.closest('.ttxt')){opened=opened===id?'':id;el.querySelector('.ms').textContent='';tasks()}
+  else if(e.target.closest('.ttxt')){opened=opened===id?'':id;el.querySelector('.ms').textContent='';render()}
   else if(t&&ready&&!t.disabled){const d=items.get(id);if(!d)return;t.disabled=true;await saveMemo(id);
     try{await col.doc(id).update({done:d.done?null:Date.now()});if(!d.done){if(opened===id){opened='';tasks()}toast('完了にしました',()=>col.doc(id).update({done:null}).catch(fail))}}catch(y){t.disabled=false;fail(y)}}
 });
-function edit(id){const d=items.get(id);if(!d)return;editing=id;const k=d.kind==='task';$('dt').textContent=k?'やることを編集':'メモを編集';$('etext').value=d.text;$('eduebox').hidden=!k;$('edue').value=d.due||'';$('dlg').showModal()}
+$('atext').oninput=()=>{$('aadd').disabled=!ready||!$('atext').value.trim()};
+$('aform').onsubmit=async e=>{e.preventDefault();const text=$('atext').value.trim();if(!text||!ready)return;$('atext').value='';$('aadd').disabled=true;
+  try{await col.doc('q'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set({kind:'ask',text,answer:'',at:Date.now()})}
+  catch(x){if(!$('atext').value)$('atext').value=text;asks();fail(x)}};
+function edit(id){const d=items.get(id);if(!d)return;editing=id;const k=d.kind==='task';$('dt').textContent=k?'やることを編集':d.kind==='ask'?'疑問を編集':'メモを編集';$('etext').value=d.text;$('eduebox').hidden=!k;$('edue').value=d.due||'';$('dlg').showModal()}
 $('eclear').onclick=()=>{$('edue').value=''};
 
 const wrote=d=>d&&F.some(f=>(d[f]||'').trim());
@@ -306,6 +329,8 @@ function look(){
     for(const d of days)for(const f of only?[only]:F)if((d[f]||'').trim()&&d[f].toLowerCase().includes(q))hit.push([d.day,part(f,d[f],d.day)]);
     if(!only)for(const m of memos)if(m.text.toLowerCase().includes(q))hit.push([m.day,memo(m,m.day)]);
     hit.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
+    const qs=only?[]:all.filter(x=>x.kind==='ask'&&(x.text+'\n'+(x.answer||'')).toLowerCase().includes(q)).sort((a,b)=>b.at-a.at);
+    for(const x of qs)hit.push(['',`<button class="part" data-ask="${esc(x.id)}"><b>疑問</b><p>${esc(x.text)}</p>${(x.answer||'').trim()?`<p class="ans">${esc(x.answer)}</p>`:''}</button>`]);
     $('dayname').textContent=(only?NAME[only]:'検索結果')+` ${hit.length}件`;
     $('daylist').innerHTML=hit.slice(0,200).map(h=>h[1]).join('')||`<p class="none">${q?'見つかりませんでした':'まだありません'}</p>`;return}
   const[y,mm]=mon.split('-').map(Number), n=new Date(y,mm,0).getDate(), first=new Date(y,mm-1,1).getDay(), T=today();
@@ -326,7 +351,8 @@ $('v-look').addEventListener('click',e=>{
   const o=e.target.closest('[data-only]'),dy=e.target.closest('[data-day]'),ed=e.target.closest('[data-edit]');
   if(o){only=o.dataset.only;render()}
   else if(dy){day=dy.dataset.day;render()}
-  else if(ed)edit(ed.dataset.edit)
+  else if(ed)edit(ed.dataset.edit);
+  else{const a=e.target.closest('[data-ask]');if(a){opened=a.dataset.ask;tab='asks';render();rows.get(opened)?.scrollIntoView({block:'center'})}}
 });
 $('ecancel').onclick=()=>$('dlg').close();
 $('ef').onsubmit=async e=>{e.preventDefault();const text=$('etext').value.trim();if(!text||!items.has(editing))return;$('dlg').close();try{await col.doc(editing).update(items.get(editing).kind==='task'?{text,due:$('edue').value||null}:{text});toast('保存しました')}catch(x){fail(x)}};
@@ -353,9 +379,10 @@ $('bfile').onclick=async()=>{const name=`hitokoto-${today()}.json`,f=new File([d
 // 形の合う記録だけを取り出す
 const DAY=/^\d{4}-\d\d-\d\d$/, str=x=>typeof x==='string'?x:'', num=x=>Number.isFinite(x)?x:0;
 const clean=(id,d)=>{if(!d||typeof d!=='object')return null;
-  if(d.kind==='day'&&DAY.test(d.day)&&id==='day-'+d.day)return{kind:'day',day:d.day,praise:str(d.praise),reflect:str(d.reflect),notice:str(d.notice),at:num(d.at)};
+  if(d.kind==='day'&&DAY.test(d.day)&&id==='day-'+d.day)return{kind:'day',day:d.day,praise:str(d.praise),reflect:str(d.reflect),notice:str(d.notice),diary:str(d.diary),at:num(d.at)};
   if(d.kind==='mood'&&DAY.test(d.day)&&id==='mood-'+d.day&&MOODS[d.mood])return{kind:'mood',day:d.day,mood:d.mood,at:num(d.at)};
   if((d.kind==='memo'||d.kind==='task')&&/^[\w-]{1,100}$/.test(id)&&str(d.text)){const o={kind:d.kind,text:d.text,at:num(d.at)};if(d.kind==='task'){o.due=DAY.test(d.due)?d.due:null;o.done=num(d.done)||null;o.memo=str(d.memo)}return o}
+  if(d.kind==='ask'&&/^[\w-]{1,100}$/.test(id)&&str(d.text))return{kind:'ask',text:d.text,answer:str(d.answer),at:num(d.at)};
   return null};
 let restoring=false;
 async function restore(t){
